@@ -7,8 +7,12 @@ MemoryPool::MemoryPool()
 {
 }
 
-MemoryPool::MemoryPool(uint32 objectSize, uint32 initialCapacity, uint32 descriptorSetBinding, VkDescriptorType memoryPoolType)
+MemoryPool::MemoryPool(uint32 objectSize, uint32 objectCount, uint32 initialCapacity, bool compactMemoryPool)
 {
+    m_isGpuBuffer = false;
+    m_isCompactMemoryPool = compactMemoryPool;
+    m_memoryPoolGpuHeaderSize = 0;
+    m_memoryPoolDescriptorSetBinding = UINT32_MAX;
     m_memoryPoolHeader = MemoryPoolHeader
     {
         .ActiveCount = 0,
@@ -18,11 +22,15 @@ MemoryPool::MemoryPool(uint32 objectSize, uint32 initialCapacity, uint32 descrip
         .FreeIndices = {},
         .IsDirty = true
     };
-    CreateMemoryPool(nullptr, 0, descriptorSetBinding, memoryPoolType);
+    CreateMemoryPool(nullptr, objectSize);
 }
 
-MemoryPool::MemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, uint32 descriptorSetBinding, VkDescriptorType memoryPoolType)
+MemoryPool::MemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, bool compactMemoryPool)
 {
+    m_isGpuBuffer = false;
+    m_isCompactMemoryPool = compactMemoryPool;
+    m_memoryPoolGpuHeaderSize = 0;
+    m_memoryPoolDescriptorSetBinding = UINT32_MAX;
     m_memoryPoolHeader = MemoryPoolHeader
     {
         .ActiveCount = 0,
@@ -32,48 +40,33 @@ MemoryPool::MemoryPool(void* initialData, uint32 objectSize, uint32 objectCount,
         .FreeIndices = {},
         .IsDirty = true
     };
-    CreateMemoryPool(initialData, objectCount, descriptorSetBinding, memoryPoolType);
+    CreateMemoryPool(initialData, objectCount);
 }
 
-MemoryPool::~MemoryPool()
+MemoryPool::MemoryPool(uint32 objectSize, uint32 objectCount, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, uint32 descriptorSetBinding, VkDescriptorType memoryPoolType, bool compactMemoryPool)
 {
-}
-
-void MemoryPool::CreateMemoryPool(void* data, size_t count, uint32 binding, VkDescriptorType memoryPoolType)
-
-{
-    m_memoryPoolTotalSize = sizeof(GpuMemoryPoolHeader) + static_cast<size_t>(m_memoryPoolHeader.Capacity) * m_memoryPoolHeader.SizeOfObject;
+    m_isGpuBuffer = true;
+    m_isCompactMemoryPool = compactMemoryPool;
+    m_memoryPoolGpuHeaderSize = memoryPoolGpuHeaderSize;
+    m_memoryPoolDescriptorSetBinding = descriptorSetBinding;
+    m_memoryPoolHeader = MemoryPoolHeader
+    {
+        .ActiveCount = 0,
+        .Capacity = initialCapacity,
+        .SizeOfObject = objectSize,
+        .IsSlotActive = Vector<byte>(initialCapacity, 0x00),
+        .FreeIndices = {},
+        .IsDirty = true
+    };
     m_memoryPoolGpuHeader = GpuMemoryPoolHeader
     {
-        .FirstObjectOffset = sizeof(GpuMemoryPoolHeader),
+        .FirstObjectOffset = m_memoryPoolGpuHeaderSize,
         .ObjectCount = 0,
         .ObjectSize = m_memoryPoolHeader.SizeOfObject
     };
-    m_memoryPoolDescriptorSetBinding = binding;
-    m_memoryPoolBufferIndex = bufferSystem.CreateDynamicBuffer(nullptr, m_memoryPoolTotalSize, VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
-
-    VulkanBuffer& buffer = bufferSystem.FindVulkanBuffer(m_memoryPoolBufferIndex);
-    m_mappedMemoryPoolBufferPtr = buffer.BufferMappedData();
-
-    std::memset(m_mappedMemoryPoolBufferPtr, 0x00, m_memoryPoolTotalSize);
-    memcpy(m_mappedMemoryPoolBufferPtr, &m_memoryPoolGpuHeader, sizeof(GpuMemoryPoolHeader));
-    if (data && count > 0)
-    {
-        uint32 toCopy = static_cast<uint32>(std::min(count, static_cast<size_t>(m_memoryPoolHeader.Capacity)));
-        size_t bytes = static_cast<size_t>(toCopy) * m_memoryPoolHeader.SizeOfObject;
-        memcpy(static_cast<byte*>(m_mappedMemoryPoolBufferPtr) + sizeof(GpuMemoryPoolHeader), data, bytes);
-
-        m_memoryPoolHeader.ActiveCount = toCopy;
-        for (uint32 x = 0; x < toCopy; ++x) m_memoryPoolHeader.IsSlotActive[x] = 1;
-
-        m_memoryPoolGpuHeader.ObjectCount = toCopy;
-        memcpy(m_mappedMemoryPoolBufferPtr, &m_memoryPoolGpuHeader, sizeof(GpuMemoryPoolHeader));
-    }
-    vmaFlushAllocation(bufferSystem.VmaAllocatorHandle(), buffer.BufferAllocation(), 0, m_memoryPoolTotalSize);
-
     m_memoryPoolDescriptorSet = VulkanDescriptorSet
     {
-        .Binding = binding,
+        .Binding = descriptorSetBinding,
         .DescriptorType = memoryPoolType,
         .DescriptorCount = 1,
         .DescriptorPoolCount = m_memoryPoolHeader.Capacity,
@@ -82,6 +75,74 @@ void MemoryPool::CreateMemoryPool(void* data, size_t count, uint32 binding, VkDe
         .pBindings = nullptr,
         .pImmutableSamplers = nullptr
     };
+    CreateMemoryPool(nullptr, objectSize);
+}
+
+MemoryPool::MemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, uint32 descriptorSetBinding, VkDescriptorType memoryPoolType, bool compactMemoryPool)
+{
+    m_isGpuBuffer = true;
+    m_isCompactMemoryPool = compactMemoryPool;
+    m_memoryPoolGpuHeaderSize = memoryPoolGpuHeaderSize;
+    m_memoryPoolDescriptorSetBinding = descriptorSetBinding;
+    m_memoryPoolHeader = MemoryPoolHeader
+    {
+        .ActiveCount = 0,
+        .Capacity = initialCapacity,
+        .SizeOfObject = objectSize,
+        .IsSlotActive = Vector<byte>(initialCapacity, 0x00),
+        .FreeIndices = {},
+        .IsDirty = true
+    };
+    m_memoryPoolGpuHeader = GpuMemoryPoolHeader
+    {
+        .FirstObjectOffset = m_memoryPoolGpuHeaderSize,
+        .ObjectCount = 0,
+        .ObjectSize = m_memoryPoolHeader.SizeOfObject
+    };
+    m_memoryPoolDescriptorSet = VulkanDescriptorSet
+    {
+        .Binding = descriptorSetBinding,
+        .DescriptorType = memoryPoolType,
+        .DescriptorCount = 1,
+        .DescriptorPoolCount = m_memoryPoolHeader.Capacity,
+        .StageFlags = VK_SHADER_STAGE_ALL,
+        .DescriptorBindingFlags = VkDescriptorBindingFlags{ VK_DESCRIPTOR_BINDING_PARTIALLY_BOUND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_AFTER_BIND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_UNUSED_WHILE_PENDING_BIT },
+        .pBindings = nullptr,
+        .pImmutableSamplers = nullptr
+    };
+    CreateMemoryPool(initialData, objectCount);
+}
+
+MemoryPool::~MemoryPool()
+{
+}
+
+void MemoryPool::CreateMemoryPool(void* data, size_t count)
+{
+    m_memoryPoolTotalSize = m_memoryPoolGpuHeaderSize + (static_cast<size_t>(m_memoryPoolHeader.Capacity) * m_memoryPoolHeader.SizeOfObject);
+    m_memoryPoolBufferIndex = bufferSystem.CreateDynamicBuffer(nullptr, m_memoryPoolTotalSize, VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
+
+    VulkanBuffer& buffer = bufferSystem.FindVulkanBuffer(m_memoryPoolBufferIndex);
+    m_mappedMemoryPoolBufferPtr = buffer.BufferMappedData();
+
+    std::memset(m_mappedMemoryPoolBufferPtr, 0x00, m_memoryPoolTotalSize);
+    if (m_isGpuBuffer) memcpy(m_mappedMemoryPoolBufferPtr, &m_memoryPoolGpuHeader, m_memoryPoolGpuHeaderSize);
+    if (data && count > 0)
+    {
+        uint32 toCopy = static_cast<uint32>(std::min(count, static_cast<size_t>(m_memoryPoolHeader.Capacity)));
+        size_t bytes = static_cast<size_t>(toCopy) * m_memoryPoolHeader.SizeOfObject;
+        memcpy(static_cast<byte*>(m_mappedMemoryPoolBufferPtr) + m_memoryPoolGpuHeaderSize, data, bytes);
+
+        m_memoryPoolHeader.ActiveCount = toCopy;
+        for (uint32 x = 0; x < toCopy; ++x) m_memoryPoolHeader.IsSlotActive[x] = 1;
+
+        if (m_isGpuBuffer)
+        {
+            m_memoryPoolGpuHeader.ObjectCount = toCopy;
+            memcpy(m_mappedMemoryPoolBufferPtr, &m_memoryPoolGpuHeader, m_memoryPoolGpuHeaderSize);
+        }
+    }
+    FlushRange(0, m_isCompactMemoryPool ? m_memoryPoolHeader.SizeOfObject * m_memoryPoolHeader.ActiveCount : m_memoryPoolTotalSize);
 }
 
 void MemoryPool::ResizeMemoryPool(uint32 newCapacity)
@@ -95,28 +156,27 @@ void MemoryPool::ResizeMemoryPool(uint32 newCapacity)
     m_mappedMemoryPoolBufferPtr = newBuf.BufferMappedData();
 
     std::memset(m_mappedMemoryPoolBufferPtr, 0x00, m_memoryPoolTotalSize);
-    memcpy(m_mappedMemoryPoolBufferPtr, &m_memoryPoolGpuHeader, sizeof(GpuMemoryPoolHeader));
-
+    memcpy(m_mappedMemoryPoolBufferPtr, &m_memoryPoolGpuHeader, m_memoryPoolGpuHeaderSize);
     size_t bytesToCopy = static_cast<size_t>(m_memoryPoolHeader.ActiveCount) * m_memoryPoolHeader.SizeOfObject;
     if (bytesToCopy > 0 && oldMapped)
     {
-        byte* dst = static_cast<byte*>(m_mappedMemoryPoolBufferPtr) + sizeof(GpuMemoryPoolHeader);
-        byte* src = static_cast<byte*>(oldMapped) + sizeof(GpuMemoryPoolHeader);
+        byte* dst = static_cast<byte*>(m_mappedMemoryPoolBufferPtr) + m_memoryPoolGpuHeaderSize;
+        byte* src = static_cast<byte*>(oldMapped) + m_memoryPoolGpuHeaderSize;
         memcpy(dst, src, bytesToCopy);
     }
 
-    vmaFlushAllocation(bufferSystem.VmaAllocatorHandle(), newBuf.BufferAllocation(), 0, m_memoryPoolTotalSize);
+    FlushRange(0, m_isCompactMemoryPool ? m_memoryPoolHeader.SizeOfObject * m_memoryPoolHeader.ActiveCount : m_memoryPoolTotalSize);
     if (oldBufferId != UINT32_MAX) bufferSystem.DestroyBuffer(bufferSystem.FindVulkanBuffer(oldBufferId));
 
     m_memoryPoolBufferIndex = newBufferId;
     m_isDescriptorSetDirty = true;
-    m_isHeaderDirty = true;
+    m_isGpuHeaderDirty = true;
 }
 
 void MemoryPool::RefreshGpuHeaderCounts()
 {
     m_memoryPoolGpuHeader.ObjectCount = m_memoryPoolHeader.ActiveCount;
-    m_isHeaderDirty = true;
+    m_isGpuHeaderDirty = true;
 }
 
 void MemoryPool::RebuildFreeIndices()
@@ -126,6 +186,20 @@ void MemoryPool::RebuildFreeIndices()
     {
         if (m_memoryPoolHeader.IsSlotActive[x] == 0) m_memoryPoolHeader.FreeIndices.push_back(x);
     }
+}
+
+void MemoryPool::FlushRange(VkDeviceSize startAddress, VkDeviceSize sizeOfFlush)
+{
+    if (sizeOfFlush == 0 || startAddress >= m_memoryPoolTotalSize) return;
+    
+    VulkanBuffer& buffer = bufferSystem.FindVulkanBuffer(m_memoryPoolBufferIndex);
+    const VkDeviceSize atom = vulkan.Device().GetPhysicalDeviceProperties(vulkan.PhysicalDevice()).limits.nonCoherentAtomSize;
+
+    VkDeviceSize end = std::min(startAddress + sizeOfFlush, m_memoryPoolTotalSize);
+    VkDeviceSize alignedStart = startAddress & ~(atom - 1);
+    VkDeviceSize alignedEnd = (end + atom - 1) & ~(atom - 1);
+    alignedEnd = std::min(alignedEnd, (m_memoryPoolTotalSize + atom - 1) & ~(atom - 1));
+    vmaFlushAllocation(bufferSystem.VmaAllocatorHandle(), buffer.BufferAllocation(), alignedStart, alignedEnd - alignedStart);
 }
 
 uint32 MemoryPool::AllocateObject()
@@ -166,7 +240,7 @@ uint32 MemoryPool::AddTextureToMemoryPool(VulkanBoundDescriptorSet& descriptorSe
     uint32 gpuTextureIndex = AllocateObject();
     if (gpuTextureIndex >= m_memoryPoolHeader.Capacity || gpuTextureIndex >= m_memoryPoolHeader.IsSlotActive.size() || !m_memoryPoolHeader.IsSlotActive[gpuTextureIndex]) throw std::runtime_error("Invalid texture metadata index");
 
-    uint32 offset = sizeof(GpuMemoryPoolHeader) + (gpuTextureIndex * sizeof(TextureMetadataHeader));
+    uint32 offset = m_memoryPoolGpuHeaderSize + (gpuTextureIndex * sizeof(TextureMetadataHeader));
     memcpy(static_cast<byte*>(m_mappedMemoryPoolBufferPtr) + offset, static_cast<void*>(&textureMetaDataHeader), sizeof(TextureMetadataHeader));
     descriptorSet.UpdateTextureDescriptorSet(gpuTextureIndex, texture, m_memoryPoolDescriptorSet.Binding);
     return gpuTextureIndex;
@@ -175,38 +249,27 @@ uint32 MemoryPool::AddTextureToMemoryPool(VulkanBoundDescriptorSet& descriptorSe
 void MemoryPool::UpdateMemoryPool(VulkanBoundDescriptorSet& descriptorSet)
 {
     if (!m_mappedMemoryPoolBufferPtr) return;
-
-    VulkanBuffer& buffer = bufferSystem.FindVulkanBuffer(m_memoryPoolBufferIndex);
-    const VkDeviceSize atom = vulkan.Device().GetPhysicalDeviceProperties(vulkan.PhysicalDevice()).limits.nonCoherentAtomSize;
-    const VkDeviceSize allocationSize = m_memoryPoolTotalSize;
-
-    auto flushRange = [&](VkDeviceSize start, VkDeviceSize len)
-        {
-            if (len == 0 || start >= allocationSize) return;
-            VkDeviceSize end = std::min(start + len, allocationSize);
-            VkDeviceSize alignedStart = start & ~(atom - 1);
-            VkDeviceSize alignedEnd = (end + atom - 1) & ~(atom - 1);
-            alignedEnd = std::min(alignedEnd, (allocationSize + atom - 1) & ~(atom - 1));
-            vmaFlushAllocation(bufferSystem.VmaAllocatorHandle(), buffer.BufferAllocation(), alignedStart, alignedEnd - alignedStart);
-        };
-
     if (m_memoryPoolHeader.IsDirty)
     {
-        flushRange(sizeof(GpuMemoryPoolHeader), static_cast<VkDeviceSize>(m_memoryPoolHeader.Capacity) * m_memoryPoolHeader.SizeOfObject);
+        VkDeviceSize bytes = m_isCompactMemoryPool ? static_cast<VkDeviceSize>(m_memoryPoolHeader.ActiveCount) * m_memoryPoolHeader.SizeOfObject : static_cast<VkDeviceSize>(m_memoryPoolHeader.Capacity) * m_memoryPoolHeader.SizeOfObject;
+        FlushRange(m_memoryPoolGpuHeaderSize, bytes);
         m_memoryPoolHeader.IsDirty = false;
     }
 
-    if (m_isHeaderDirty)
+    if (m_isGpuBuffer)
     {
-        memcpy(m_mappedMemoryPoolBufferPtr, &m_memoryPoolGpuHeader, sizeof(GpuMemoryPoolHeader));
-        flushRange(0, sizeof(GpuMemoryPoolHeader));
-        m_isHeaderDirty = false;
-    }
+        if (m_isGpuHeaderDirty)
+        {
+            memcpy(m_mappedMemoryPoolBufferPtr, &m_memoryPoolGpuHeader, m_memoryPoolGpuHeaderSize);
+            FlushRange(0, m_memoryPoolGpuHeaderSize);
+            m_isGpuHeaderDirty = false;
+        }
 
-    if (m_isDescriptorSetDirty)
-    {
-        descriptorSet.UpdateDataBufferDescriptorSet(m_memoryPoolBufferIndex, m_memoryPoolDescriptorSet.Binding);
-        m_isDescriptorSetDirty = false;
+        if (m_isDescriptorSetDirty)
+        {
+            descriptorSet.UpdateDataBufferDescriptorSet(m_memoryPoolBufferIndex, m_memoryPoolDescriptorSet.Binding);
+            m_isDescriptorSetDirty = false;
+        }
     }
 }
 
@@ -226,10 +289,10 @@ void MemoryPool::UpdateMemoryPoolHeader(uint32 newCapacity)
     if (copyCount > 0 && !old.IsSlotActive.empty()) memcpy(m_memoryPoolHeader.IsSlotActive.data(), old.IsSlotActive.data(), copyCount);
     RebuildFreeIndices();
 
-    m_memoryPoolTotalSize = sizeof(GpuMemoryPoolHeader) + static_cast<size_t>(newCapacity) * m_memoryPoolHeader.SizeOfObject;
+    m_memoryPoolTotalSize = m_memoryPoolGpuHeaderSize + static_cast<size_t>(newCapacity) * m_memoryPoolHeader.SizeOfObject;
     m_memoryPoolGpuHeader.ObjectCount = m_memoryPoolHeader.ActiveCount;
     m_memoryPoolGpuHeader.ObjectSize = m_memoryPoolHeader.SizeOfObject;
-    m_isHeaderDirty = true;
+    m_isGpuHeaderDirty = true;
 }
 
 void* MemoryPool::UpdateMemoryPoolObject(uint32 index)
@@ -238,7 +301,7 @@ void* MemoryPool::UpdateMemoryPoolObject(uint32 index)
     if (!m_memoryPoolHeader.IsSlotActive[index]) throw std::runtime_error("Trying to update inactive slot");
 
     m_memoryPoolHeader.IsDirty = true;
-    return static_cast<byte*>(m_mappedMemoryPoolBufferPtr) + sizeof(GpuMemoryPoolHeader) + index * m_memoryPoolHeader.SizeOfObject;
+    return static_cast<byte*>(m_mappedMemoryPoolBufferPtr) + m_memoryPoolGpuHeaderSize + index * m_memoryPoolHeader.SizeOfObject;
 }
 
 void MemoryPool::SwapMemoryPoolElement(uint32 a, uint32 b)
@@ -247,7 +310,7 @@ void MemoryPool::SwapMemoryPoolElement(uint32 a, uint32 b)
     if (a >= m_memoryPoolHeader.Capacity || b >= m_memoryPoolHeader.Capacity) throw std::out_of_range("slot out of range");
 
     size_t size = m_memoryPoolHeader.SizeOfObject;
-    byte* base = static_cast<byte*>(m_mappedMemoryPoolBufferPtr) + sizeof(GpuMemoryPoolHeader);
+    byte* base = static_cast<byte*>(m_mappedMemoryPoolBufferPtr) + m_memoryPoolGpuHeaderSize;
 
     Vector<byte> temp(size);
     memcpy(temp.data(), base + b * size, size);
@@ -280,17 +343,9 @@ void MemoryPool::Destroy()
     bufferSystem.DestroyBuffer(m_memoryPoolBufferIndex);
 }
 
-VulkanDescriptorSet MemoryPool::MemoryPoolDescriptorSet() const
-{
-    return m_memoryPoolDescriptorSet;
-}
-
-uint32 MemoryPool::ActiveCount() const
-{
-    return m_memoryPoolHeader.ActiveCount;
-}
-
-uint32 MemoryPool::Capacity() const
-{
-    return m_memoryPoolHeader.Capacity;
-}
+VulkanDescriptorSet MemoryPool::MemoryPoolDescriptorSet()   const { return m_memoryPoolDescriptorSet; }
+uint32              MemoryPool::ActiveCount()               const { return m_memoryPoolHeader.ActiveCount; }
+uint32              MemoryPool::Capacity()                  const { return m_memoryPoolHeader.Capacity; }
+const void*         MemoryPool::RawMemoryPoolData()         const { return m_mappedMemoryPoolBufferPtr; }
+const VulkanBuffer  MemoryPool::MemoryPoolBufferData()      const { return bufferSystem.FindVulkanBuffer(m_memoryPoolBufferIndex); }
+const size_t        MemoryPool::MemoryPoolDataStartOffset() const { return m_memoryPoolGpuHeaderSize; }

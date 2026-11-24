@@ -42,22 +42,28 @@ private:
     GpuMemoryPoolHeader                  m_memoryPoolGpuHeader{};
     MemoryPoolHeader                     m_memoryPoolHeader{};
     size_t                               m_memoryPoolTotalSize = 0;
+    size_t                               m_memoryPoolGpuHeaderSize = 0;
     uint32                               m_memoryPoolBufferIndex = UINT32_MAX;
     uint32                               m_memoryPoolDescriptorSetBinding;
-    bool                                 m_isHeaderDirty = true;
+    bool                                 m_isGpuBuffer = true;
+    bool                                 m_isGpuHeaderDirty = true;
     bool                                 m_isDescriptorSetDirty = true;
+    bool                                 m_isCompactMemoryPool = false;
 
-    void                                 CreateMemoryPool(void* data, size_t count, uint32 binding, VkDescriptorType memoryPoolType);
+    void                                 CreateMemoryPool(void* data, size_t count);
     void                                 UpdateMemoryPoolHeader(uint32 newCapacity);
     void                                 ResizeMemoryPool(uint32 newCapacity);
     void                                 RefreshGpuHeaderCounts();
     void                                 RebuildFreeIndices();
+    void                                 FlushRange(VkDeviceSize startAddress, VkDeviceSize sizeOfFlush);
 
 public:
 
     MemoryPool();
-    MemoryPool(uint32 objectSize, uint32 initialCapacity, uint32 descriptorSetBinding, VkDescriptorType memoryPoolType);
-    MemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, uint32 descriptorSetBinding, VkDescriptorType memoryPoolType);
+    MemoryPool(uint32 objectSize, uint32 objectCount, uint32 initialCapacity, bool compactMemoryPool);
+    MemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, bool compactMemoryPool);
+    MemoryPool(uint32 objectSize, uint32 objectCount, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, uint32 descriptorSetBinding, VkDescriptorType memoryPoolType, bool compactMemoryPool);
+    MemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, uint32 descriptorSetBinding, VkDescriptorType memoryPoolType, bool compactMemoryPool);
     ~MemoryPool();
 
     template<typename T>
@@ -123,4 +129,7 @@ public:
     [[nodiscard]] VulkanDescriptorSet    MemoryPoolDescriptorSet()   const;
     uint32                               ActiveCount()               const;
     uint32                               Capacity()                  const;
+    [[nodiscard]] const void*            RawMemoryPoolData()         const;
+    [[nodiscard]] const VulkanBuffer     MemoryPoolBufferData()      const;
+    [[nodiscard]] const size_t           MemoryPoolDataStartOffset() const;
 };

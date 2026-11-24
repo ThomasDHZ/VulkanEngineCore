@@ -162,6 +162,6 @@ void VulkanBoundDescriptorSet::UpdateTextureDescriptorSet(uint32 textureGpuBuffe
     vkUpdateDescriptorSets(vulkan.LogicalDevice(), 1, &descriptorUpdate, 0, nullptr);
 }
 
-VkDescriptorSet VulkanBoundDescriptorSet::DescriptorSet() const noexcept { return m_descriptorSetList; }
+VkDescriptorSet       VulkanBoundDescriptorSet::DescriptorSet()       const noexcept { return m_descriptorSetList; }
 VkDescriptorSetLayout VulkanBoundDescriptorSet::DescriptorSetLayout() const noexcept { return m_descriptorSetLayoutList; }
-VkDescriptorPool VulkanBoundDescriptorSet::DescriptorPool() const noexcept { return m_descriptorPool; }
+VkDescriptorPool      VulkanBoundDescriptorSet::DescriptorPool()      const noexcept { return m_descriptorPool; }

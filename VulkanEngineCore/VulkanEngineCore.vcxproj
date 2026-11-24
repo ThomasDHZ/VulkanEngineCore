@@ -172,6 +172,7 @@
     <ClInclude Include="ShaderStructs.h" />
     <ClInclude Include="VmaConfig.h" />
     <ClInclude Include="VulkanBoundDescriptorSet.h" />
+    <ClInclude Include="VulkanMemoryPool.h" />
     <ClInclude Include="VulkanMesh.h" />
     <ClInclude Include="VulkanPipeline.h" />
     <ClInclude Include="VulkanPipelineLoader.h" />
@@ -215,6 +216,7 @@
     <ClCompile Include="NetworkSystem.cpp" />
     <ClCompile Include="Platform.cpp" />
     <ClCompile Include="VulkanBoundDescriptorSet.cpp" />
+    <ClCompile Include="VulkanMemoryPool.cpp" />
     <ClCompile Include="VulkanMesh.cpp" />
     <ClCompile Include="VulkanPipeline.cpp" />
     <ClCompile Include="VulkanPipelineLoader.cpp" />

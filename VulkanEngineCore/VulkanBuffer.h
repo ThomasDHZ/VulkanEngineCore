@@ -4,7 +4,6 @@
 #include "VmaConfig.h"
 #include "vk_mem_alloc.h"
 
-
 struct BufferHandle
 {
 	uint32 bufferId = 0;
