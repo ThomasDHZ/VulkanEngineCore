@@ -347,5 +347,5 @@ VulkanDescriptorSet MemoryPool::MemoryPoolDescriptorSet()   const { return m_mem
 uint32              MemoryPool::ActiveCount()               const { return m_memoryPoolHeader.ActiveCount; }
 uint32              MemoryPool::Capacity()                  const { return m_memoryPoolHeader.Capacity; }
 const void*         MemoryPool::RawMemoryPoolData()         const { return m_mappedMemoryPoolBufferPtr; }
-const VulkanBuffer  MemoryPool::MemoryPoolBufferData()      const { return bufferSystem.FindVulkanBuffer(m_memoryPoolBufferIndex); }
+const VulkanBuffer& MemoryPool::MemoryPoolBufferData()      const { return bufferSystem.FindVulkanBuffer(m_memoryPoolBufferIndex); }
 const size_t        MemoryPool::MemoryPoolDataStartOffset() const { return m_memoryPoolGpuHeaderSize; }

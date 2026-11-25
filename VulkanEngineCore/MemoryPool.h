@@ -130,6 +130,6 @@ public:
     uint32                               ActiveCount()               const;
     uint32                               Capacity()                  const;
     [[nodiscard]] const void*            RawMemoryPoolData()         const;
-    [[nodiscard]] const VulkanBuffer     MemoryPoolBufferData()      const;
+    [[nodiscard]] const VulkanBuffer&    MemoryPoolBufferData()      const;
     [[nodiscard]] const size_t           MemoryPoolDataStartOffset() const;
 };
