@@ -67,8 +67,7 @@ uint32 BufferSystem::CreateStaticBuffer(const void* srcData, VkDeviceSize size, 
 {
     VulkanBuffer vulkanBuffer;
     uint32 bufferId = vulkanBuffer.CreateStaticBuffer(srcData, size, shaderUsageFlags, offset);
-    if (bufferId != 0)
-        m_vulkanBufferMap[bufferId] = std::move(vulkanBuffer);
+    if (bufferId != 0) m_vulkanBufferMap[bufferId] = std::move(vulkanBuffer);
     return bufferId;
 }
 
@@ -76,8 +75,7 @@ uint32 BufferSystem::CreateDynamicBuffer(const void* srcData, VkDeviceSize size,
 {
     VulkanBuffer vulkanBuffer;
     uint32 bufferId = vulkanBuffer.CreateDynamicBuffer(srcData, size, usageFlags);
-    if (bufferId != 0)
-        m_vulkanBufferMap[bufferId] = std::move(vulkanBuffer);
+    if (bufferId != 0) m_vulkanBufferMap[bufferId] = std::move(vulkanBuffer);
     return bufferId;
 }
 
@@ -101,11 +99,7 @@ void BufferSystem::CopyBuffer(VkBuffer srcBuffer, VkBuffer dstBuffer, VkDeviceSi
         .offset = offset,
         .size = size
     };
-    vkCmdPipelineBarrier(cmd,
-        VK_PIPELINE_STAGE_TRANSFER_BIT,
-        VK_PIPELINE_STAGE_VERTEX_INPUT_BIT | VK_PIPELINE_STAGE_VERTEX_SHADER_BIT,
-        0, 0, nullptr, 1, &barrier, 0, nullptr);
-
+    vkCmdPipelineBarrier(cmd, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_VERTEX_INPUT_BIT | VK_PIPELINE_STAGE_VERTEX_SHADER_BIT, 0, 0, nullptr, 1, &barrier, 0, nullptr);
     vulkan.CommandBuffer().EndSingleUseCommand(cmd);
 }
 
