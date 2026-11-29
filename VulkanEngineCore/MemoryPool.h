@@ -51,7 +51,6 @@ private:
     bool                                 m_isCompactMemoryPool = false;
 
     void                                 CreateMemoryPool(void* data, size_t count);
-    void                                 UpdateMemoryPoolHeader(uint32 newCapacity);
     void                                 ResizeMemoryPool(uint32 newCapacity);
     void                                 RefreshGpuHeaderCounts();
     void                                 RebuildFreeIndices();
@@ -66,6 +65,7 @@ public:
     MemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, uint32 descriptorSetBinding, VkDescriptorType memoryPoolType, bool compactMemoryPool);
     ~MemoryPool();
 
+    void                                 UpdateMemoryPoolHeader(uint32 newCapacity);
     template<typename T>
     MemoryPool(Vector<T>& objectList, uint32 initialCapacity, uint32 descriptorSetBinding)
     {

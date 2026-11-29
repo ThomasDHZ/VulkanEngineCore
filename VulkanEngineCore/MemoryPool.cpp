@@ -2,6 +2,11 @@
 #include <BufferSystem.h>
 #include <MemorySystem.h>
 
+struct MeshPropertiesStruct2 {
+    alignas(16) uint  MaterialIndex;
+    alignas(4)  uint  MeshLayerIndex;
+    alignas(16) mat4  MeshTransform;
+};
 
 MemoryPool::MemoryPool()
 {
@@ -126,7 +131,7 @@ void MemoryPool::CreateMemoryPool(void* data, size_t count)
     VulkanBuffer& buffer = bufferSystem.FindVulkanBuffer(m_memoryPoolBufferIndex);
     m_mappedMemoryPoolBufferPtr = buffer.BufferMappedData();
 
-    std::memset(m_mappedMemoryPoolBufferPtr, 0x00, m_memoryPoolTotalSize);
+    std::memset(m_mappedMemoryPoolBufferPtr, 0xFF, m_memoryPoolTotalSize);
     if (m_isGpuBuffer) memcpy(m_mappedMemoryPoolBufferPtr, &m_memoryPoolGpuHeader, m_memoryPoolGpuHeaderSize);
     if (data && count > 0)
     {
@@ -156,7 +161,7 @@ void MemoryPool::ResizeMemoryPool(uint32 newCapacity)
     VulkanBuffer& newBuf = bufferSystem.FindVulkanBuffer(newBufferId);
     m_mappedMemoryPoolBufferPtr = newBuf.BufferMappedData();
 
-    std::memset(m_mappedMemoryPoolBufferPtr, 0x00, m_memoryPoolTotalSize);
+    std::memset(m_mappedMemoryPoolBufferPtr, 0xFF, m_memoryPoolTotalSize);
     memcpy(m_mappedMemoryPoolBufferPtr, &m_memoryPoolGpuHeader, m_memoryPoolGpuHeaderSize);
     size_t bytesToCopy = static_cast<size_t>(m_memoryPoolHeader.ActiveCount) * m_memoryPoolHeader.SizeOfObject;
     if (bytesToCopy > 0 && oldMapped)
@@ -213,6 +218,7 @@ uint32 MemoryPool::AllocateObject()
 
         if (index + 1 > m_memoryPoolHeader.ActiveCount) m_memoryPoolHeader.ActiveCount = index + 1;
         m_memoryPoolHeader.IsDirty = true;
+        m_isDescriptorSetDirty = true;
         RefreshGpuHeaderCounts();
         return index;
     }
@@ -221,6 +227,7 @@ uint32 MemoryPool::AllocateObject()
     uint32 index = m_memoryPoolHeader.ActiveCount++;
     m_memoryPoolHeader.IsSlotActive[index] = 0x01;
     m_memoryPoolHeader.IsDirty = true;
+    m_isDescriptorSetDirty = true;
     RefreshGpuHeaderCounts();
     return index;
 }
@@ -250,27 +257,28 @@ uint32 MemoryPool::AddTextureToMemoryPool(VulkanBoundDescriptorSet& descriptorSe
 void MemoryPool::UpdateMemoryPool(VulkanBoundDescriptorSet& descriptorSet)
 {
     if (!m_mappedMemoryPoolBufferPtr) return;
-    if (m_memoryPoolHeader.IsDirty)
-    {
-        VkDeviceSize bytes = m_isCompactMemoryPool ? static_cast<VkDeviceSize>(m_memoryPoolHeader.ActiveCount) * m_memoryPoolHeader.SizeOfObject : static_cast<VkDeviceSize>(m_memoryPoolHeader.Capacity) * m_memoryPoolHeader.SizeOfObject;
-        FlushRange(m_memoryPoolGpuHeaderSize, bytes);
+    //if (m_memoryPoolHeader.IsDirty || m_isGpuHeaderDirty)
+    //{
+        if (m_isGpuBuffer && m_isGpuHeaderDirty)
+        {
+            memcpy(m_mappedMemoryPoolBufferPtr, &m_memoryPoolGpuHeader, m_memoryPoolGpuHeaderSize);
+            m_isGpuHeaderDirty = false;
+        }
+        VkDeviceSize flushSize = m_memoryPoolTotalSize; //m_isCompactMemoryPool ? m_memoryPoolGpuHeaderSize + static_cast<VkDeviceSize>(m_memoryPoolHeader.ActiveCount) * m_memoryPoolHeader.SizeOfObject : m_memoryPoolTotalSize;
+        FlushRange(0, flushSize);
         m_memoryPoolHeader.IsDirty = false;
-    }
+
+        if (sizeof(MeshPropertiesStruct2) == m_memoryPoolHeader.SizeOfObject)
+        {
+            auto a = ObjectList<MeshPropertiesStruct2>();
+            int ab = 234;
+        }
+    //}
 
     if (m_isGpuBuffer)
     {
-        if (m_isGpuHeaderDirty)
-        {
-            memcpy(m_mappedMemoryPoolBufferPtr, &m_memoryPoolGpuHeader, m_memoryPoolGpuHeaderSize);
-            FlushRange(0, m_memoryPoolGpuHeaderSize);
-            m_isGpuHeaderDirty = false;
-        }
-
-        if (m_isDescriptorSetDirty)
-        {
-            descriptorSet.UpdateDataBufferDescriptorSet(m_memoryPoolBufferIndex, m_memoryPoolDescriptorSet.Binding);
-            m_isDescriptorSetDirty = false;
-        }
+        descriptorSet.UpdateDataBufferDescriptorSet(m_memoryPoolBufferIndex, m_memoryPoolDescriptorSet.Binding);
+        m_isDescriptorSetDirty = false;
     }
 }
 
