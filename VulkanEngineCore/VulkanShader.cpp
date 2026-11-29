@@ -195,8 +195,25 @@ Vector<ShaderVariable> VulkanShader::LoadShaderStructVariables(const SpvReflectT
         size_t arraySize = variable.traits.array.dims[0];
         switch (variable.op)
         {
-            case SpvOpTypeInt:  shaderVar = variable.traits.numeric.scalar.signedness ? uint32(0) : int(0);
-            case SpvOpTypeFloat: shaderVar = float(0);
+            case SpvOpTypeInt:
+            {
+                if (variable.traits.numeric.scalar.width == 32)
+                {
+                    shaderVar = variable.traits.numeric.scalar.signedness ? uint32(0) : int(0); 
+                    break;
+                }
+                if (variable.traits.numeric.scalar.width == 64)
+                {
+                    shaderVar = variable.traits.numeric.scalar.signedness ? uint64(0) : int64(0);
+                    break;
+                }
+                break;
+            }
+            case SpvOpTypeFloat:
+            {
+                shaderVar = float(0);
+                break;
+            }
             case SpvOpTypeVector:
             {
                 switch (variable.traits.numeric.vector.component_count)

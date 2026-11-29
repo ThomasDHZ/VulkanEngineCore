@@ -60,9 +60,9 @@ private:
 public:
 
     MemoryPool();
-    MemoryPool(uint32 objectSize, uint32 objectCount, uint32 initialCapacity, bool compactMemoryPool);
+    MemoryPool(uint32 objectSize, uint32 initialCapacity, bool compactMemoryPool);
     MemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, bool compactMemoryPool);
-    MemoryPool(uint32 objectSize, uint32 objectCount, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, uint32 descriptorSetBinding, VkDescriptorType memoryPoolType, bool compactMemoryPool);
+    MemoryPool(uint32 objectSize, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, uint32 descriptorSetBinding, VkDescriptorType memoryPoolType, bool compactMemoryPool);
     MemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, uint32 descriptorSetBinding, VkDescriptorType memoryPoolType, bool compactMemoryPool);
     ~MemoryPool();
 
