@@ -16,8 +16,7 @@ BufferHandle BufferSystem::AllocateBufferId()
     else
     {
         handle.bufferId = m_nextId++;
-        if (handle.bufferId >= m_generations.size())
-            m_generations.resize(handle.bufferId + 64, 0);
+        if (handle.bufferId >= m_generations.size()) m_generations.resize(handle.bufferId + 64, 0);
         handle.generation = ++m_generations[handle.bufferId];
     }
     return handle;

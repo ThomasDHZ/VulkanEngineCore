@@ -42,6 +42,42 @@ MemoryPool::MemoryPool(void* initialData, uint32 objectSize, uint32 objectCount,
     CreateMemoryPool(initialData, objectCount);
 }
 
+MemoryPool::MemoryPool(uint32 objectSize, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, bool compactMemoryPool)
+{
+    m_isGpuBuffer = false;
+    m_isCompactMemoryPool = compactMemoryPool;
+    m_memoryPoolGpuHeaderSize = memoryPoolGpuHeaderSize;
+    m_memoryPoolDescriptorSetBinding = UINT32_MAX;
+    m_memoryPoolHeader = MemoryPoolHeader
+    {
+        .ActiveCount = 0,
+        .Capacity = initialCapacity,
+        .SizeOfObject = objectSize,
+        .IsSlotActive = Vector<byte>(initialCapacity, 0x00),
+        .FreeIndices = {},
+        .IsDirty = true
+    };
+    CreateMemoryPool(nullptr, 0);
+}
+
+MemoryPool::MemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize , bool compactMemoryPool)
+{
+    m_isGpuBuffer = false;
+    m_isCompactMemoryPool = compactMemoryPool;
+    m_memoryPoolGpuHeaderSize = memoryPoolGpuHeaderSize;
+    m_memoryPoolDescriptorSetBinding = UINT32_MAX;
+    m_memoryPoolHeader = MemoryPoolHeader
+    {
+        .ActiveCount = 0,
+        .Capacity = initialCapacity,
+        .SizeOfObject = objectSize,
+        .IsSlotActive = Vector<byte>(initialCapacity, 0x00),
+        .FreeIndices = {},
+        .IsDirty = true
+    };
+    CreateMemoryPool(initialData, objectCount);
+}
+
 MemoryPool::MemoryPool(uint32 objectSize, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, uint32 descriptorSetBinding, VkDescriptorType memoryPoolType, bool compactMemoryPool)
 {
     int a = 34;
@@ -120,7 +156,10 @@ MemoryPool::~MemoryPool()
 void MemoryPool::CreateMemoryPool(void* data, size_t count)
 {
     m_memoryPoolTotalSize = m_memoryPoolGpuHeaderSize + (static_cast<size_t>(m_memoryPoolHeader.Capacity) * m_memoryPoolHeader.SizeOfObject);
-    m_memoryPoolBufferIndex = bufferSystem.CreateDynamicBuffer(nullptr, m_memoryPoolTotalSize, VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
+    m_memoryPoolBufferIndex = bufferSystem.CreateDynamicBuffer(nullptr, m_memoryPoolTotalSize, VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | 
+                                                                                               VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | 
+                                                                                               VK_BUFFER_USAGE_VERTEX_BUFFER_BIT |
+                                                                                               VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT);
 
     VulkanBuffer& buffer = bufferSystem.FindVulkanBuffer(m_memoryPoolBufferIndex);
     m_mappedMemoryPoolBufferPtr = buffer.BufferMappedData();
@@ -151,7 +190,10 @@ void MemoryPool::ResizeMemoryPool(uint32 newCapacity)
     uint32 oldBufferId = m_memoryPoolBufferIndex;
     UpdateMemoryPoolHeader(newCapacity);
 
-    uint32 newBufferId = bufferSystem.CreateDynamicBuffer(nullptr, m_memoryPoolTotalSize, VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
+    uint32 newBufferId = bufferSystem.CreateDynamicBuffer(nullptr, m_memoryPoolTotalSize, VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT |
+                                                                                          VK_BUFFER_USAGE_STORAGE_BUFFER_BIT |
+                                                                                          VK_BUFFER_USAGE_VERTEX_BUFFER_BIT |
+                                                                                          VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT);
     VulkanBuffer& newBuf = bufferSystem.FindVulkanBuffer(newBufferId);
     m_mappedMemoryPoolBufferPtr = newBuf.BufferMappedData();
 
