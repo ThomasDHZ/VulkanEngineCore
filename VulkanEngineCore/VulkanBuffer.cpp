@@ -99,7 +99,11 @@ uint32 VulkanBuffer::CreateStaticBuffer(const void* srcData, VkDeviceSize size, 
        .buffer = m_buffer 
     };
     m_gpuMappedData = vkGetBufferDeviceAddress(vulkan.LogicalDevice(), &addressInfo);
-    if (m_gpuMappedData == 0) std::cerr << "[BDA] Failed to get buffer device address\n";
+    if (m_gpuMappedData == 0)
+    {
+        std::cerr << "[BDA] Failed to get buffer device address\n";
+        return 0;
+    }
     return m_handle.bufferId;
 }
 
@@ -120,7 +124,7 @@ uint32 VulkanBuffer::CreateDynamicBuffer(const void* srcData, VkDeviceSize size,
 
     VkBufferCreateInfo bufferInfo = {
         .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
-        .size = m_size,
+        .size = m_size, 
         .usage = usageFlags | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT,
         .sharingMode = VK_SHARING_MODE_EXCLUSIVE
     };
@@ -166,7 +170,11 @@ uint32 VulkanBuffer::CreateDynamicBuffer(const void* srcData, VkDeviceSize size,
        .buffer = m_buffer
     };
     m_gpuMappedData = vkGetBufferDeviceAddress(vulkan.LogicalDevice(), &addressInfo);
-    if (m_gpuMappedData == 0) std::cerr << "[BDA] Failed to get buffer device address\n";
+    if (m_gpuMappedData == 0)
+    {
+        std::cerr << "[BDA] Failed to get buffer device address\n";
+        return 0;
+    }
     return m_handle.bufferId;
 }
 

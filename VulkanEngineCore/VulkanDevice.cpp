@@ -130,6 +130,7 @@ void VulkanDevice::SetUpLogicalDevice()
         .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BUFFER_DEVICE_ADDRESS_FEATURES,
         .pNext = &physicalDeviceVulkan11Features,
         .bufferDeviceAddress = VK_TRUE,
+
     };
 
     VkDeviceCreateInfo deviceCreateInfo = {

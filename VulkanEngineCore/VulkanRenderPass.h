@@ -48,6 +48,7 @@ struct MeshDrawMessage
     uint32		   VertexCount = 0;
     uint32		   IndexCount = 0;
     uint32		   InstanceCount = 1;
+    uint32         MeshObjectIndex = 0;
     uint32         FirstVertex = 0;
     uint32	       FirstIndex = 0;
     uint32	       StartInstanceIndex = 0;

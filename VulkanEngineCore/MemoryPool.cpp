@@ -2,12 +2,6 @@
 #include <BufferSystem.h>
 #include <MemorySystem.h>
 
-struct MeshPropertiesStruct2 {
-    alignas(16) uint  MaterialIndex;
-    alignas(4)  uint  MeshLayerIndex;
-    alignas(16) mat4  MeshTransform;
-};
-
 MemoryPool::MemoryPool()
 {
 }
@@ -148,7 +142,7 @@ void MemoryPool::CreateMemoryPool(void* data, size_t count)
             memcpy(m_mappedMemoryPoolBufferPtr, &m_memoryPoolGpuHeader, m_memoryPoolGpuHeaderSize);
         }
     }
-    FlushRange(0, m_isCompactMemoryPool ? m_memoryPoolHeader.SizeOfObject * m_memoryPoolHeader.ActiveCount : m_memoryPoolTotalSize);
+    FlushRange(0, m_isCompactMemoryPool ? m_memoryPoolGpuHeaderSize + m_memoryPoolHeader.SizeOfObject * m_memoryPoolHeader.ActiveCount : m_memoryPoolTotalSize);
 }
 
 void MemoryPool::ResizeMemoryPool(uint32 newCapacity)
@@ -257,23 +251,17 @@ uint32 MemoryPool::AddTextureToMemoryPool(VulkanBoundDescriptorSet& descriptorSe
 void MemoryPool::UpdateMemoryPool(VulkanBoundDescriptorSet& descriptorSet)
 {
     if (!m_mappedMemoryPoolBufferPtr) return;
-    //if (m_memoryPoolHeader.IsDirty || m_isGpuHeaderDirty)
-    //{
+    if (m_memoryPoolHeader.IsDirty || m_isGpuHeaderDirty)
+    {
         if (m_isGpuBuffer && m_isGpuHeaderDirty)
         {
             memcpy(m_mappedMemoryPoolBufferPtr, &m_memoryPoolGpuHeader, m_memoryPoolGpuHeaderSize);
             m_isGpuHeaderDirty = false;
         }
-        VkDeviceSize flushSize = m_memoryPoolTotalSize; //m_isCompactMemoryPool ? m_memoryPoolGpuHeaderSize + static_cast<VkDeviceSize>(m_memoryPoolHeader.ActiveCount) * m_memoryPoolHeader.SizeOfObject : m_memoryPoolTotalSize;
+        VkDeviceSize flushSize = m_isCompactMemoryPool ? m_memoryPoolGpuHeaderSize + static_cast<VkDeviceSize>(m_memoryPoolHeader.ActiveCount) * m_memoryPoolHeader.SizeOfObject : m_memoryPoolTotalSize;
         FlushRange(0, flushSize);
         m_memoryPoolHeader.IsDirty = false;
-
-        if (sizeof(MeshPropertiesStruct2) == m_memoryPoolHeader.SizeOfObject)
-        {
-            auto a = ObjectList<MeshPropertiesStruct2>();
-            int ab = 234;
-        }
-    //}
+    }
 
     if (m_isGpuBuffer)
     {
