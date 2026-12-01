@@ -44,7 +44,7 @@ MemoryPool::MemoryPool(void* initialData, uint32 objectSize, uint32 objectCount,
 
 MemoryPool::MemoryPool(uint32 objectSize, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, bool compactMemoryPool)
 {
-    m_isGpuBuffer = false;
+    m_isGpuBuffer = true;
     m_isCompactMemoryPool = compactMemoryPool;
     m_memoryPoolGpuHeaderSize = memoryPoolGpuHeaderSize;
     m_memoryPoolDescriptorSetBinding = UINT32_MAX;
@@ -62,7 +62,7 @@ MemoryPool::MemoryPool(uint32 objectSize, uint32 initialCapacity, uint32 memoryP
 
 MemoryPool::MemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize , bool compactMemoryPool)
 {
-    m_isGpuBuffer = false;
+    m_isGpuBuffer = true;
     m_isCompactMemoryPool = compactMemoryPool;
     m_memoryPoolGpuHeaderSize = memoryPoolGpuHeaderSize;
     m_memoryPoolDescriptorSetBinding = UINT32_MAX;
@@ -305,11 +305,11 @@ void MemoryPool::UpdateMemoryPool(VulkanBoundDescriptorSet& descriptorSet)
         m_memoryPoolHeader.IsDirty = false;
     }
 
-    if (m_isGpuBuffer)
-    {
-        descriptorSet.UpdateDataBufferDescriptorSet(m_memoryPoolBufferIndex, m_memoryPoolDescriptorSet.Binding);
-        m_isDescriptorSetDirty = false;
-    }
+    //if (m_isGpuBuffer)
+    //{
+    //    descriptorSet.UpdateDataBufferDescriptorSet(m_memoryPoolBufferIndex, m_memoryPoolDescriptorSet.Binding);
+    //    m_isDescriptorSetDirty = false;
+    //}
 }
 
 void MemoryPool::UpdateMemoryPoolHeader(uint32 newCapacity)

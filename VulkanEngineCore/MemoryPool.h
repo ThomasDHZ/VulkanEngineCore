@@ -115,7 +115,7 @@ public:
         Vector<T> result(m_memoryPoolHeader.ActiveCount);
         if (m_memoryPoolHeader.ActiveCount == 0) return result;
 
-        const byte* src = static_cast<const byte*>(m_mappedMemoryPoolBufferPtr) + sizeof(GpuMemoryPoolHeader);
+        const byte* src = static_cast<const byte*>(m_mappedMemoryPoolBufferPtr) + m_memoryPoolGpuHeaderSize;
         std::memcpy(result.data(), src, m_memoryPoolHeader.ActiveCount * sizeof(T));
         return result;
     }
