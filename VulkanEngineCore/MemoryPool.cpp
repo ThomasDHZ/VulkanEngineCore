@@ -382,8 +382,21 @@ void MemoryPool::Destroy()
     bufferSystem.DestroyBuffer(m_memoryPoolBufferIndex);
 }
 
+uint32 MemoryPool::FindMemoryPoolIndexByPtr(void* ptr)
+{
+    for (int x = 0; x < m_memoryPoolHeader.ActiveCount; x++)
+    {
+        uint32 offset = m_memoryPoolGpuHeaderSize + (x * m_memoryPoolHeader.SizeOfObject);
+        void* objectPtr = reinterpret_cast<void*>(static_cast<byte*>(m_mappedMemoryPoolBufferPtr) + offset);
+        if (objectPtr == ptr) return x;
+    }
+    return UINT32_MAX;
+}
+
 VulkanDescriptorSet MemoryPool::MemoryPoolDescriptorSet()   const { return m_memoryPoolDescriptorSet; }
 uint32              MemoryPool::ActiveCount()               const { return m_memoryPoolHeader.ActiveCount; }
+uint32              MemoryPool::SizeOfObject()              const { return m_memoryPoolHeader.SizeOfObject; }
+uint32              MemoryPool::SizeOfHeader()              const { return m_memoryPoolGpuHeaderSize; }
 uint32              MemoryPool::Capacity()                  const { return m_memoryPoolHeader.Capacity; }
 const void*         MemoryPool::RawMemoryPoolData()         const { return m_mappedMemoryPoolBufferPtr; }
 const VulkanBuffer& MemoryPool::MemoryPoolBufferData()      const { return bufferSystem.FindVulkanBuffer(m_memoryPoolBufferIndex); }

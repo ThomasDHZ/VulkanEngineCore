@@ -106,6 +106,8 @@ public:
         *static_cast<T*>(UpdateMemoryPoolObject(index)) = updateObject;
     }
 
+
+
     template<typename T>
     Vector<T> ObjectList() const
     {
@@ -122,6 +124,7 @@ public:
 
     uint32                               AllocateObject();
     uint32                               AddTextureToMemoryPool(VulkanBoundDescriptorSet& descriptorSet, VulkanTexture& texture);
+    uint32                               FindMemoryPoolIndexByPtr(void* ptr);
     void                                 UpdateMemoryPool(VulkanBoundDescriptorSet& descriptorSet);
     void*                                UpdateMemoryPoolObject(uint32 index);
     void                                 SwapMemoryPoolElement(uint32 a, uint32 b);
@@ -130,6 +133,8 @@ public:
 
     [[nodiscard]] VulkanDescriptorSet    MemoryPoolDescriptorSet()   const;
     uint32                               ActiveCount()               const;
+    uint32                               SizeOfObject()              const;
+    uint32                               SizeOfHeader()              const;
     uint32                               Capacity()                  const;
     [[nodiscard]] const void*            RawMemoryPoolData()         const;
     [[nodiscard]] const VulkanBuffer&    MemoryPoolBufferData()      const;
