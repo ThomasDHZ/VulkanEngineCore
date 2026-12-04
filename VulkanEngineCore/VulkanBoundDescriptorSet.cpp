@@ -119,28 +119,6 @@ void VulkanBoundDescriptorSet::BuildDescriptorSets()
     VULKAN_THROW_IF_FAIL(vkAllocateDescriptorSets(vulkan.LogicalDevice(), &allocInfo, &m_descriptorSetList));
 }
 
-void VulkanBoundDescriptorSet::UpdateDataBufferDescriptorSet(uint32 vulkanGpuBufferIndex, uint binding)
-{
-    VkDescriptorBufferInfo bufferUpdate = VkDescriptorBufferInfo
-    {
-        .buffer = bufferSystem.FindVulkanBuffer(vulkanGpuBufferIndex).Buffer(),
-        .offset = 0,
-        .range = VK_WHOLE_SIZE
-    };
-
-    VkWriteDescriptorSet descriptorUpdate = VkWriteDescriptorSet
-    {
-        .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
-        .dstSet = m_descriptorSetList,
-        .dstBinding = binding,
-        .dstArrayElement = 0,
-        .descriptorCount = 1,
-        .descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
-        .pBufferInfo = &bufferUpdate,
-    };
-    vkUpdateDescriptorSets(vulkan.LogicalDevice(), 1, &descriptorUpdate, 0, nullptr);
-}
-
 void VulkanBoundDescriptorSet::UpdateTextureDescriptorSet(uint32 textureGpuBufferIndex, VulkanTexture& texture, uint binding)
 {
     VkDescriptorImageInfo textureUpdate = {

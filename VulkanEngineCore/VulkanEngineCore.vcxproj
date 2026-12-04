@@ -168,8 +168,10 @@
     <ClInclude Include="Mouse.h" />
     <ClInclude Include="NetConnection.h" />
     <ClInclude Include="NetworkSystem.h" />
+    <ClInclude Include="Pixel.h" />
     <ClInclude Include="Platform.h" />
     <ClInclude Include="ShaderStructs.h" />
+    <ClInclude Include="TextureDescriptorSetManager.h" />
     <ClInclude Include="VmaConfig.h" />
     <ClInclude Include="VulkanBoundDescriptorSet.h" />
     <ClInclude Include="VulkanMemoryPool.h" />
@@ -215,6 +217,7 @@
     <ClCompile Include="NetConnection.cpp" />
     <ClCompile Include="NetworkSystem.cpp" />
     <ClCompile Include="Platform.cpp" />
+    <ClCompile Include="TextureDescriptorSetManager.cpp" />
     <ClCompile Include="VulkanBoundDescriptorSet.cpp" />
     <ClCompile Include="VulkanMemoryPool.cpp" />
     <ClCompile Include="VulkanMesh.cpp" />

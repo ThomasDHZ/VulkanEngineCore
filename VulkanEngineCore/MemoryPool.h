@@ -22,7 +22,7 @@ struct MemoryPoolHeader
     bool            IsDirty = true;
 };
 
-struct TextureMetadataHeader
+struct alignas(16) TextureMetadataHeader
 {
     uint32 Width = 0;
     uint32 Height = 0;
@@ -67,7 +67,6 @@ public:
     MemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, uint32 descriptorSetBinding, VkDescriptorType memoryPoolType, bool compactMemoryPool);
     ~MemoryPool();
 
-    void                                 UpdateMemoryPoolHeader(uint32 newCapacity);
     template<typename T>
     MemoryPool(Vector<T>& objectList, uint32 initialCapacity, uint32 descriptorSetBinding)
     {
@@ -91,6 +90,14 @@ public:
     }
 
     template<typename T>
+    void UpdateMemoryPool(Vector<T>& objectData, VulkanBoundDescriptorSet& descriptorSet)
+    {
+        static_assert(std::is_trivially_copyable_v<T>, "T must be trivially copyable");
+        assert(sizeof(T) == m_memoryPoolHeader.SizeOfObject && "Size mismatch");
+        UpdateMemoryPool(objectData.data(), objectData.size(), descriptorSet);
+    }
+
+    template<typename T>
     T& UpdateMemoryPoolObject(uint32 index)
     {
         static_assert(std::is_trivially_copyable_v<T>, "T must be trivially copyable");
@@ -105,7 +112,6 @@ public:
         assert(sizeof(T) == m_memoryPoolHeader.SizeOfObject && "Size mismatch");
         *static_cast<T*>(UpdateMemoryPoolObject(index)) = updateObject;
     }
-
 
 
     template<typename T>
@@ -123,9 +129,11 @@ public:
     }
 
     uint32                               AllocateObject();
+    void                                 UpdateMemoryPoolHeader(uint32 newCapacity);
     uint32                               AddTextureToMemoryPool(VulkanBoundDescriptorSet& descriptorSet, VulkanTexture& texture);
     uint32                               FindMemoryPoolIndexByPtr(void* ptr);
     void                                 UpdateMemoryPool(VulkanBoundDescriptorSet& descriptorSet);
+    void                                 UpdateMemoryPool(void* objectData, uint32 objectCount, VulkanBoundDescriptorSet& descriptorSet);
     void*                                UpdateMemoryPoolObject(uint32 index);
     void                                 SwapMemoryPoolElement(uint32 a, uint32 b);
     void                                 FreeObject(uint32 index);

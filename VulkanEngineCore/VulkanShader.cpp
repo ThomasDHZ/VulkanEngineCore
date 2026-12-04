@@ -13,6 +13,7 @@ VulkanShader::VulkanShader(VkGuid& shaderId, const Vector<byte>& shaderCode)
 
     LoadShaderSpecialConstants(spvReflectModule);
     LoadShader(shaderCode);
+
     if (spvReflectModule.shader_stage == SPV_REFLECT_SHADER_STAGE_VERTEX_BIT) LoadShaderVertexInputVariables(spvReflectModule);
     LoadShaderConstantBufferData(spvReflectModule);
     LoadShaderDescriptorBindings(spvReflectModule);

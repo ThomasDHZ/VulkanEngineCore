@@ -35,7 +35,6 @@ public:
 	void AddDescriptorSetBinding(const VulkanDescriptorSet& descriptorSetBinding);
 	void AddDescriptorSetBindings(const Vector<VulkanDescriptorSet>& descriptorSetBindingList);
 	void UpdateTextureDescriptorSet(uint32 textureGpuBufferIndex, VulkanTexture& texture, uint binding);
-	void UpdateDataBufferDescriptorSet(uint32 vulkanGpuBufferIndex, uint binding);
 	void BuildDescriptorSets();
 
 	[[nodiscard]] VkDescriptorSet		  DescriptorSet()		  const noexcept;

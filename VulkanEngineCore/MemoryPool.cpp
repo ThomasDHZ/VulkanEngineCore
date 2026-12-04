@@ -80,7 +80,6 @@ MemoryPool::MemoryPool(void* initialData, uint32 objectSize, uint32 objectCount,
 
 MemoryPool::MemoryPool(uint32 objectSize, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, uint32 descriptorSetBinding, VkDescriptorType memoryPoolType, bool compactMemoryPool)
 {
-    int a = 34;
     m_isGpuBuffer = true;
     m_isCompactMemoryPool = compactMemoryPool;
     m_memoryPoolGpuHeaderSize = memoryPoolGpuHeaderSize;
@@ -288,6 +287,28 @@ uint32 MemoryPool::AddTextureToMemoryPool(VulkanBoundDescriptorSet& descriptorSe
     memcpy(static_cast<byte*>(m_mappedMemoryPoolBufferPtr) + offset, static_cast<void*>(&textureMetaDataHeader), sizeof(TextureMetadataHeader));
     descriptorSet.UpdateTextureDescriptorSet(gpuTextureIndex, texture, m_memoryPoolDescriptorSet.Binding);
     return gpuTextureIndex;
+}
+
+void MemoryPool::UpdateMemoryPool(void* objectData, uint32 objectCount, VulkanBoundDescriptorSet& descriptorSet)
+{
+    if (!m_mappedMemoryPoolBufferPtr) return;
+
+    objectCount = std::min(objectCount, m_memoryPoolHeader.Capacity);
+    byte* dst = static_cast<byte*>(m_mappedMemoryPoolBufferPtr) + m_memoryPoolGpuHeaderSize;
+    size_t bytesToCopy = static_cast<size_t>(objectCount) * m_memoryPoolHeader.SizeOfObject;
+    std::memset(dst, 0x00, bytesToCopy);
+    std::memcpy(dst, objectData, bytesToCopy);
+    for (uint32 x = objectCount; x < m_memoryPoolHeader.Capacity; ++x)
+    {
+        m_memoryPoolHeader.IsSlotActive[x] = 0;
+    }
+    RebuildFreeIndices();
+
+    m_memoryPoolGpuHeader.ObjectCount = objectCount;
+    m_memoryPoolGpuHeader.ObjectSize = m_memoryPoolHeader.SizeOfObject;
+    m_isGpuHeaderDirty = true;
+    m_memoryPoolHeader.IsDirty = true;
+    UpdateMemoryPool(descriptorSet);
 }
 
 void MemoryPool::UpdateMemoryPool(VulkanBoundDescriptorSet& descriptorSet)
