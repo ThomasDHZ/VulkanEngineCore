@@ -10,6 +10,8 @@ VulkanPipeline::VulkanPipeline(VulkanPipelineLoader& pipelineLoader)
 {
     m_pipelineId = pipelineLoader.PipelineId;
     m_polygonMode = pipelineLoader.PipelineRasterizationStateCreateInfo.polygonMode;
+    m_primitiveTopology = pipelineLoader.PipelineInputAssemblyStateCreateInfo.topology;
+
     ShaderToPipelineBindings(pipelineLoader.VulkanShaderList);
     if (pipelineLoader.UseGlobalBindlessSet)
     {
@@ -402,6 +404,7 @@ VkGuid                        VulkanPipeline::PipelineId()              const { 
 VkPipeline                    VulkanPipeline::Pipeline()                const { return m_pipeline; }
 VkPipelineCache               VulkanPipeline::PipelineCache()           const { return m_pipelineCache; }
 VkPipelineLayout              VulkanPipeline::PipelineLayout()          const { return m_pipelineLayout; }
+VkPrimitiveTopology           VulkanPipeline::PrimitiveTopology()       const { return m_primitiveTopology; }
 Vector<VkDescriptorSetLayout> VulkanPipeline::DescriptorSetLayoutList() const { return m_descriptorSetLayoutList; }
 Vector<VkDescriptorSet>       VulkanPipeline::DescriptorSetList()       const { return m_descriptorSetList; }
 Vector<ShaderPushConstant>    VulkanPipeline::ShaderPushConstantList()  const { return m_pushConstantList; }

@@ -22,6 +22,7 @@ private:
     Vector<VkVertexInputBindingDescription>     m_vertexInputBindingList;
     Vector<ShaderDescriptorBinding>             m_descriptorBindingList;
     VkPolygonMode                               m_polygonMode = VK_POLYGON_MODE_FILL;
+    VkPrimitiveTopology                         m_primitiveTopology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
     PipelineTypeEnum                            m_pipelineType;
 
     void                                        ShaderToPipelineBindings(Vector<VulkanShader>& pipelineShaderList);
@@ -45,6 +46,7 @@ public:
     [[nodiscard]] VkPipeline                    Pipeline()                 const;
     [[nodiscard]] VkPipelineCache               PipelineCache()            const;
     [[nodiscard]] VkPipelineLayout              PipelineLayout()           const;
+    [[nodiscard]] VkPrimitiveTopology           PrimitiveTopology()        const;
     [[nodiscard]] Vector<VkDescriptorSetLayout> DescriptorSetLayoutList()  const;
     [[nodiscard]] Vector<VkDescriptorSet>       DescriptorSetList()        const;
     [[nodiscard]] Vector<ShaderPushConstant>    ShaderPushConstantList()   const;

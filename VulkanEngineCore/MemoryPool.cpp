@@ -24,7 +24,7 @@ MemoryPool::MemoryPool(uint32 objectSize, uint32 initialCapacity, bool compactMe
     CreateMemoryPool(nullptr, 0);
 }
 
-MemoryPool::MemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, bool compactMemoryPool)
+MemoryPool::MemoryPool(void* initialData, uint32 objectCount, uint32 objectSize, uint32 initialCapacity, bool compactMemoryPool)
 {
     m_isGpuBuffer = false;
     m_isCompactMemoryPool = compactMemoryPool;
@@ -60,7 +60,7 @@ MemoryPool::MemoryPool(uint32 objectSize, uint32 initialCapacity, uint32 memoryP
     CreateMemoryPool(nullptr, 0);
 }
 
-MemoryPool::MemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize , bool compactMemoryPool)
+MemoryPool::MemoryPool(void* initialData, uint32 objectCount, uint32 objectSize, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize , bool compactMemoryPool)
 {
     m_isGpuBuffer = true;
     m_isCompactMemoryPool = compactMemoryPool;
@@ -113,7 +113,7 @@ MemoryPool::MemoryPool(uint32 objectSize, uint32 initialCapacity, uint32 memoryP
     CreateMemoryPool(nullptr, 0);
 }
 
-MemoryPool::MemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, uint32 descriptorSetBinding, VkDescriptorType memoryPoolType, bool compactMemoryPool)
+MemoryPool::MemoryPool(void* initialData, uint32 objectCount, uint32 objectSize, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, uint32 descriptorSetBinding, VkDescriptorType memoryPoolType, bool compactMemoryPool)
 {
     m_isGpuBuffer = true;
     m_isCompactMemoryPool = compactMemoryPool;

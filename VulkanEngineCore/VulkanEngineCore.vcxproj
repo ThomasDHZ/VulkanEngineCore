@@ -172,6 +172,7 @@
     <ClInclude Include="Platform.h" />
     <ClInclude Include="ShaderStructs.h" />
     <ClInclude Include="TextureDescriptorSetManager.h" />
+    <ClInclude Include="Vertex.h" />
     <ClInclude Include="VmaConfig.h" />
     <ClInclude Include="VulkanBoundDescriptorSet.h" />
     <ClInclude Include="VulkanMemoryPool.h" />

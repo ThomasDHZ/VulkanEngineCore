@@ -196,7 +196,7 @@ public:
     void                                                    NextSubpass(VkCommandBuffer& commandBuffer);
     void                                                    BindViewPort(VkCommandBuffer& commandBuffer, uint drawMipLevel = 0);
     void                                                    BindRenderPassPipeline(VkCommandBuffer& commandBuffer, const VulkanPipeline& pipeline, uint32 firstSet);
-    void                                                    DrawMesh(VkCommandBuffer cmd, MeshDrawMessage& mesh);
+    void                                                    DrawMesh(VkCommandBuffer cmd, VkPrimitiveTopology topology, MeshDrawMessage& mesh);
     void                                                    EndRenderPass(VkCommandBuffer& commandBuffer);
     void                                                    Destroy();
 
