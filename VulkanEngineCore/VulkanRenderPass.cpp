@@ -468,27 +468,30 @@ void VulkanRenderPass::BindRenderPassPipeline(VkCommandBuffer& commandBuffer, co
 
 void VulkanRenderPass::DrawMesh(VkCommandBuffer cmd, VkPrimitiveTopology topology, MeshDrawMessage& mesh)
 {
+    VkDeviceSize meshByteOffset = static_cast<VkDeviceSize>(mesh.VertexOffset) * mesh.SizeofVertex;
+    VkDeviceSize indiceByteOffset = static_cast<VkDeviceSize>(mesh.IndiceOffset) * sizeof(uint32);
     switch (topology)
     {
     case VK_PRIMITIVE_TOPOLOGY_POINT_LIST:
     {
-        vkCmdBindVertexBuffers(cmd, mesh.VertexBufferBinding, 1, &mesh.VertexBuffer, &mesh.VertexOffset);
-        vkCmdDraw(cmd, mesh.InstanceCount, 1, 0, 0); break;
+        if (mesh.VertexBuffer != VK_NULL_HANDLE) vkCmdBindVertexBuffers(cmd, mesh.VertexBufferBinding, 1, &mesh.VertexBuffer, &meshByteOffset);
+        vkCmdDraw(cmd, mesh.VertexCount, 1, 0, 0);
+        break;
     }
     case VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST:
     {
-        if (mesh.VertexBuffer != VK_NULL_HANDLE) vkCmdBindVertexBuffers(cmd, mesh.VertexBufferBinding, 1, &mesh.VertexBuffer, &mesh.VertexOffset);
+        if (mesh.VertexBuffer != VK_NULL_HANDLE) vkCmdBindVertexBuffers(cmd, mesh.VertexBufferBinding, 1, &mesh.VertexBuffer, &meshByteOffset);
         if (mesh.IndexBuffer != VK_NULL_HANDLE)
         {
-            vkCmdBindIndexBuffer(cmd, mesh.IndexBuffer, mesh.FirstIndex * sizeof(uint32), VK_INDEX_TYPE_UINT32);
-            vkCmdDrawIndexed(cmd, mesh.IndexCount, mesh.InstanceCount, mesh.FirstIndex, 0, mesh.StartInstanceIndex);
+            vkCmdBindIndexBuffer(cmd, mesh.IndexBuffer, indiceByteOffset, VK_INDEX_TYPE_UINT32);
+            vkCmdDrawIndexed(cmd, mesh.IndexCount, mesh.InstanceCount, mesh.IndiceOffset, mesh.VertexOffset, mesh.StartInstanceIndex);
         }
         else
         {
             vkCmdDraw(cmd, mesh.VertexCount, mesh.InstanceCount, mesh.FirstVertex, mesh.StartInstanceIndex);
         }
         break;
-    };
+    }
     }
 }
 

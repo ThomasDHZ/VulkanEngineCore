@@ -12,14 +12,22 @@ struct GpuMemoryPoolHeader
     uint32 ObjectSize = 0;
 };
 
+struct MemoryPoolBlock
+{
+    uint32 StartIndex = 0;
+    uint32 Count      = 0;
+};
+
+typedef uint MemoryBlockIndex;
 struct MemoryPoolHeader
 {
-    uint32          ActiveCount = 0;
-    uint32          Capacity = 0;
-    uint32          SizeOfObject = 0;
-    Vector<byte>    IsSlotActive;   // 0 = inactive, 1 = active
-    Vector<uint32>  FreeIndices;
-    bool            IsDirty = true;
+    uint32                                          ActiveCount = 0;
+    uint32                                          Capacity = 0;
+    uint32                                          SizeOfObject = 0;
+    Vector<byte>                                    IsSlotActive;   // 0 = inactive, 1 = active
+    Vector<uint32>                                  FreeIndices;
+    UnorderedMap<MemoryBlockIndex, MemoryPoolBlock> ConcurrentMemoryBlockList; 
+    bool                                            IsDirty = true;
 };
 
 struct alignas(16) TextureMetadataHeader
@@ -37,34 +45,31 @@ struct alignas(16) TextureMetadataHeader
 class CORE_DLL_EXPORT MemoryPool
 {
 private:
-    void*                                m_mappedMemoryPoolBufferPtr = nullptr;
-    VulkanDescriptorSet                  m_memoryPoolDescriptorSet;
     GpuMemoryPoolHeader                  m_memoryPoolGpuHeader{};
     MemoryPoolHeader                     m_memoryPoolHeader{};
     size_t                               m_memoryPoolTotalSize = 0;
     size_t                               m_memoryPoolGpuHeaderSize = 0;
     uint32                               m_memoryPoolBufferIndex = UINT32_MAX;
-    uint32                               m_memoryPoolDescriptorSetBinding;
-    bool                                 m_isGpuBuffer = true;
+    bool                                 m_isGpuUsedMemoryPoolBuffer = true;
     bool                                 m_isGpuHeaderDirty = true;
-    bool                                 m_isDescriptorSetDirty = true;
     bool                                 m_isCompactMemoryPool = false;
+    bool                                 m_isUsingDataBlocks = false;
 
     void                                 CreateMemoryPool(void* data, size_t count);
     void                                 ResizeMemoryPool(uint32 newCapacity);
     void                                 RefreshGpuHeaderCounts();
     void                                 RebuildFreeIndices();
     void                                 FlushRange(VkDeviceSize startAddress, VkDeviceSize sizeOfFlush);
+    uint32                               SearchFreeMemoryPoolBlock(uint32 memoryPoolObjectsRequested);
 
 public:
+    void*                                m_mappedMemoryPoolBufferPtr = nullptr;
 
     MemoryPool();
     MemoryPool(uint32 objectSize, uint32 initialCapacity, bool compactMemoryPool);
     MemoryPool(void* initialData, uint32 objectCount, uint32 objectSize, uint32 initialCapacity, bool compactMemoryPool);
     MemoryPool(uint32 objectSize, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, bool compactMemoryPool);
     MemoryPool(void* initialData, uint32 objectCount, uint32 objectSize, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, bool compactMemoryPool);
-    MemoryPool(uint32 objectSize, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, uint32 descriptorSetBinding, VkDescriptorType memoryPoolType, bool compactMemoryPool);
-    MemoryPool(void* initialData, uint32 objectCount, uint32 objectSize, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, uint32 descriptorSetBinding, VkDescriptorType memoryPoolType, bool compactMemoryPool);
     ~MemoryPool();
 
     template<typename T>
@@ -129,17 +134,19 @@ public:
     }
 
     uint32                               AllocateObject();
+    uint32                               AllocateObject(const void* object, size_t sizeOfObject);
+    uint32                               AllocateObjectBlock(const void* objectData, size_t sizeOfObject, uint32 allocateCount);
+    uint32                               AllocateRange(uint32 allocateCount);
     void                                 UpdateMemoryPoolHeader(uint32 newCapacity);
-    uint32                               AddTextureToMemoryPool(VulkanBoundDescriptorSet& descriptorSet, VulkanTexture& texture);
     uint32                               FindMemoryPoolIndexByPtr(void* ptr);
     void                                 UpdateMemoryPool(VulkanBoundDescriptorSet& descriptorSet);
     void                                 UpdateMemoryPool(void* objectData, uint32 objectCount, VulkanBoundDescriptorSet& descriptorSet);
-    void*                                UpdateMemoryPoolObject(uint32 index);
+    void*                                UpdateMemoryPoolObject(uint32 index); 
+    void                                 UpdateMemoryPoolObjectRange(uint32 startIndex, uint32 count, const void* objectData);
     void                                 SwapMemoryPoolElement(uint32 a, uint32 b);
     void                                 FreeObject(uint32 index);
     void                                 Destroy();
 
-    [[nodiscard]] VulkanDescriptorSet    MemoryPoolDescriptorSet()   const;
     uint32                               ActiveCount()               const;
     uint32                               SizeOfObject()              const;
     uint32                               SizeOfHeader()              const;
