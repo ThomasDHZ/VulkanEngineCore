@@ -484,13 +484,12 @@ void VulkanRenderPass::DrawMesh(VkCommandBuffer cmd, VkPrimitiveTopology topolog
         if (mesh.IndexBuffer != VK_NULL_HANDLE)
         {
             vkCmdBindIndexBuffer(cmd, mesh.IndexBuffer, indiceByteOffset, VK_INDEX_TYPE_UINT32);
-            vkCmdDrawIndexed(cmd, mesh.IndexCount, mesh.InstanceCount, mesh.IndiceOffset, mesh.VertexOffset, mesh.StartInstanceIndex);
+            vkCmdDrawIndexed(cmd, mesh.IndexCount, mesh.InstanceCount, 0, 0, mesh.StartInstanceIndex);
         }
         else
         {
             vkCmdDraw(cmd, mesh.VertexCount, mesh.InstanceCount, mesh.FirstVertex, mesh.StartInstanceIndex);
         }
-        break;
     }
     }
 }
