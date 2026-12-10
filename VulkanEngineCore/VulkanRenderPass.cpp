@@ -468,7 +468,7 @@ void VulkanRenderPass::BindRenderPassPipeline(VkCommandBuffer& commandBuffer, co
 
 void VulkanRenderPass::DrawMesh(VkCommandBuffer cmd, VkPrimitiveTopology topology, MeshDrawMessage& mesh)
 {
-    VkDeviceSize meshByteOffset = static_cast<VkDeviceSize>(mesh.VertexOffset) * mesh.SizeofVertex;
+    VkDeviceSize meshByteOffset = static_cast<VkDeviceSize>(mesh.VertexOffset) * mesh.SizeOfVertex;
     VkDeviceSize indiceByteOffset = static_cast<VkDeviceSize>(mesh.IndiceOffset) * sizeof(uint32);
     switch (topology)
     {
@@ -484,11 +484,11 @@ void VulkanRenderPass::DrawMesh(VkCommandBuffer cmd, VkPrimitiveTopology topolog
         if (mesh.IndexBuffer != VK_NULL_HANDLE)
         {
             vkCmdBindIndexBuffer(cmd, mesh.IndexBuffer, indiceByteOffset, VK_INDEX_TYPE_UINT32);
-            vkCmdDrawIndexed(cmd, mesh.IndexCount, mesh.InstanceCount, 0, 0, mesh.StartInstanceIndex);
+            vkCmdDrawIndexed(cmd, mesh.IndexCount, mesh.InstanceCount, 0, 0, mesh.InstanceOffset);
         }
         else
         {
-            vkCmdDraw(cmd, mesh.VertexCount, mesh.InstanceCount, mesh.FirstVertex, mesh.StartInstanceIndex);
+            vkCmdDraw(cmd, mesh.VertexCount, mesh.InstanceCount, mesh.VertexOffset, mesh.InstanceOffset);
         }
     }
     }

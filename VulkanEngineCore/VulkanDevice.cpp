@@ -77,6 +77,7 @@ void VulkanDevice::SetUpLogicalDevice()
             .geometryShader = VK_FALSE,
             .vertexPipelineStoresAndAtomics = VK_TRUE,
             .fragmentStoresAndAtomics = VK_TRUE,
+            .shaderTessellationAndGeometryPointSize = VK_TRUE,
             .shaderFloat64 = VK_TRUE,
             .shaderInt64 = VK_TRUE,
             .shaderInt16 = VK_TRUE,

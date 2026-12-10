@@ -147,11 +147,11 @@ public:
     void                                 FreeObject(uint32 index);
     void                                 Destroy();
 
-    uint32                               ActiveCount()               const;
-    uint32                               SizeOfObject()              const;
-    uint32                               SizeOfHeader()              const;
-    uint32                               Capacity()                  const;
-    [[nodiscard]] const void*            RawMemoryPoolData()         const;
-    [[nodiscard]] const VulkanBuffer&    MemoryPoolBufferData()      const;
-    [[nodiscard]] const size_t           MemoryPoolDataStartOffset() const;
+    uint32                               ActiveCount()                          const;
+    uint32                               SizeOfObject()                         const;
+    uint32                               SizeOfHeader()                         const;
+    uint32                               Capacity()                             const;
+    void*                                RawMemoryPoolData(size_t& returnCount);
+    [[nodiscard]] const VulkanBuffer&    MemoryPoolBufferData()                 const;
+    [[nodiscard]] const size_t           MemoryPoolDataStartOffset()            const;
 };

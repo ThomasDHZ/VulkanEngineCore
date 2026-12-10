@@ -221,24 +221,6 @@ uint32 MemoryPool::AllocateObjectBlock(const void* objectData, size_t sizeOfObje
     uint32 startIndex = AllocateRange(allocateCount);
     void* objStartPtr = UpdateMemoryPoolObject(startIndex);
     memcpy(objStartPtr, objectData, allocateCount * sizeOfObject);
-    if (m_isGpuUsedMemoryPoolBuffer)
-    {
-        memcpy(m_mappedMemoryPoolBufferPtr, &m_memoryPoolGpuHeader, m_memoryPoolGpuHeaderSize);
-        m_isGpuHeaderDirty = false;
-    }
-    VkDeviceSize flushSize = m_isCompactMemoryPool ? m_memoryPoolGpuHeaderSize + static_cast<VkDeviceSize>(m_memoryPoolHeader.ActiveCount) * m_memoryPoolHeader.SizeOfObject : m_memoryPoolTotalSize;
-    FlushRange(0, flushSize);
-
-    if (allocateCount == 768)
-    {
-        VulkanBuffer& buffer = bufferSystem.FindVulkanBuffer(m_memoryPoolBufferIndex);
-        vmaFlushAllocation(bufferSystem.VmaAllocatorHandle(),
-            buffer.BufferAllocation(),
-            m_memoryPoolGpuHeaderSize + 7168 * sizeOfObject,
-            allocateCount * sizeOfObject);
-    }
-
-    this->FlushRange(0, this->Capacity() * sizeof(uint32)); // or whatever your flush API is
     return startIndex;
 }
 
@@ -421,10 +403,10 @@ uint32 MemoryPool::FindMemoryPoolIndexByPtr(void* ptr)
     return UINT32_MAX;
 }
 
-uint32              MemoryPool::ActiveCount()               const { return m_memoryPoolHeader.ActiveCount; }
-uint32              MemoryPool::SizeOfObject()              const { return m_memoryPoolHeader.SizeOfObject; }
-uint32              MemoryPool::SizeOfHeader()              const { return m_memoryPoolGpuHeaderSize; }
-uint32              MemoryPool::Capacity()                  const { return m_memoryPoolHeader.Capacity; }
-const void*         MemoryPool::RawMemoryPoolData()         const { return m_mappedMemoryPoolBufferPtr; }
-const VulkanBuffer& MemoryPool::MemoryPoolBufferData()      const { return bufferSystem.FindVulkanBuffer(m_memoryPoolBufferIndex); }
-const size_t        MemoryPool::MemoryPoolDataStartOffset() const { return m_memoryPoolGpuHeaderSize; }
+uint32              MemoryPool::ActiveCount()                          const { return m_memoryPoolHeader.ActiveCount; }
+uint32              MemoryPool::SizeOfObject()                         const { return m_memoryPoolHeader.SizeOfObject; }
+uint32              MemoryPool::SizeOfHeader()                         const { return m_memoryPoolGpuHeaderSize; }
+uint32              MemoryPool::Capacity()                             const { return m_memoryPoolHeader.Capacity; }
+void*               MemoryPool::RawMemoryPoolData(size_t& returnCount)       { returnCount = m_memoryPoolHeader.ActiveCount;  return m_mappedMemoryPoolBufferPtr; }
+const VulkanBuffer& MemoryPool::MemoryPoolBufferData()                 const { return bufferSystem.FindVulkanBuffer(m_memoryPoolBufferIndex); }
+const size_t        MemoryPool::MemoryPoolDataStartOffset()            const { return m_memoryPoolGpuHeaderSize; }
