@@ -40,21 +40,24 @@ enum PushConstantVarTypeEnum
     kPushConstantVarType_TextureRefrence,
 };
 
+using MeshAssetId = uint64;
 struct MeshDrawMessage
 {
-    VkBuffer	   VertexBuffer = VK_NULL_HANDLE;
-    VkBuffer	   IndexBuffer = VK_NULL_HANDLE;
-    VkBuffer       InstanceBuffer = VK_NULL_HANDLE;
-    uint32         VertexBufferBinding = 0;
-    uint32         MeshPropertiesIndex = 0;
-    uint32         SizeOfVertex = 0;
-    uint32		   VertexCount = 0;
-    uint32		   IndexCount = 0;
-    uint32		   InstanceCount = 1;
-    VkDeviceSize   VertexOffset = 0;
-    VkDeviceSize   IndiceOffset = 0;
-    VkDeviceSize   InstanceOffset = 0;
-    uint32	       Drawlayer = UINT32_MAX;
+    VkBuffer	   VertexBuffer         = VK_NULL_HANDLE;
+    VkBuffer	   IndexBuffer          = VK_NULL_HANDLE;
+    VkBuffer       InstanceBuffer       = VK_NULL_HANDLE;
+    uint64         MeshAssetId          = 0;
+    uint32         VertexBufferBinding  = 0;
+    uint32         MeshPropertiesTypeId = 0;
+    uint32         MeshPropertiesIndex  = 0;
+    uint32         SizeOfVertex         = 0;
+    uint32		   VertexCount          = 0;
+    uint32		   IndexCount           = 0;
+    uint32		   InstanceCount        = 1;
+    VkDeviceSize   VertexOffset         = 0;
+    VkDeviceSize   IndiceOffset         = 0;
+    VkDeviceSize   InstanceOffset       = 0;
+    uint32	       Drawlayer            = UINT32_MAX;
 };
 
 struct PushConstantConstVariable
