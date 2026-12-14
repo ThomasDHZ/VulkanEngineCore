@@ -475,12 +475,14 @@ void VulkanRenderPass::DrawMesh(VkCommandBuffer cmd, VkPrimitiveTopology topolog
     case VK_PRIMITIVE_TOPOLOGY_POINT_LIST:
     {
         if (mesh.VertexBuffer != VK_NULL_HANDLE) vkCmdBindVertexBuffers(cmd, mesh.VertexBufferBinding, 1, &mesh.VertexBuffer, &meshByteOffset);
+        if (mesh.VertexExtBuffer != VK_NULL_HANDLE) vkCmdBindVertexBuffers(cmd, mesh.VertexBufferBinding + 1, 1, &mesh.VertexExtBuffer, &meshByteOffset);
         vkCmdDraw(cmd, mesh.VertexCount, 1, 0, 0);
         break;
     }
     case VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST:
     {
         if (mesh.VertexBuffer != VK_NULL_HANDLE) vkCmdBindVertexBuffers(cmd, mesh.VertexBufferBinding, 1, &mesh.VertexBuffer, &meshByteOffset);
+        if (mesh.VertexExtBuffer != VK_NULL_HANDLE) vkCmdBindVertexBuffers(cmd, mesh.VertexBufferBinding + 1, 1, &mesh.VertexExtBuffer, &meshByteOffset);
         if (mesh.IndexBuffer != VK_NULL_HANDLE)
         {
             vkCmdBindIndexBuffer(cmd, mesh.IndexBuffer, indiceByteOffset, VK_INDEX_TYPE_UINT32);

@@ -32,6 +32,7 @@ private:
     void                                                       LoadShaderConstantBufferData(const SpvReflectShaderModule& module);
     void                                                       LoadShaderDescriptorBindings(const SpvReflectShaderModule& module);
     void                                                       LoadShaderSpecialConstants(const SpvReflectShaderModule& module);
+    Vector<uint32>                                                LoadVertexBindingLocations();
 
     ShaderStruct                                               LoadShaderPipelineStructs(const SpvReflectTypeDescription& shaderInfo);
     Vector<ShaderVariable>                                     LoadShaderStructVariables(const SpvReflectTypeDescription& shaderInfo, size_t& returnBufferSize);

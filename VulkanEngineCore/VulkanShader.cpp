@@ -50,10 +50,18 @@ void VulkanShader::LoadShaderVertexInputVariables(const SpvReflectShaderModule& 
         });
 
     uint32 offset = 0;
+    uint32 binding = 0;
     VkVertexInputRate inputRate = LoadVertexInputRate();
+    Vector<uint> vertexBindingLocations = LoadVertexBindingLocations();
     for (int x = 0; x < inputs.size(); x++)
     {
-        uint32 binding = 0;
+        if (vertexBindingLocations.size() > binding && 
+            x == vertexBindingLocations[binding])
+        {
+            binding++;
+            offset = 0;
+        }
+
         switch (inputs[x].type_description->op)
         {
             case SpvOpTypeInt:
@@ -61,7 +69,7 @@ void VulkanShader::LoadShaderVertexInputVariables(const SpvReflectShaderModule& 
                 m_inputVertexAttributeList.emplace_back(VkVertexInputAttributeDescription
                     {
                         .location = inputs[x].location,
-                        .binding = binding,
+                        .binding = static_cast<uint32>(binding),
                         .format = static_cast<VkFormat>(inputs[x].format),
                         .offset = offset
                     });
@@ -73,7 +81,7 @@ void VulkanShader::LoadShaderVertexInputVariables(const SpvReflectShaderModule& 
                 m_inputVertexAttributeList.emplace_back(VkVertexInputAttributeDescription
                     {
                         .location = inputs[x].location,
-                        .binding = binding,
+                        .binding = static_cast<uint32>(binding),
                         .format = static_cast<VkFormat>(inputs[x].format),
                         .offset = offset
                     });
@@ -85,7 +93,7 @@ void VulkanShader::LoadShaderVertexInputVariables(const SpvReflectShaderModule& 
                 m_inputVertexAttributeList.emplace_back(VkVertexInputAttributeDescription
                     {
                         .location = inputs[x].location,
-                        .binding = binding,
+                        .binding = static_cast<uint32>(binding),
                         .format = static_cast<VkFormat>(inputs[x].format),
                         .offset = offset
                     });
@@ -99,7 +107,7 @@ void VulkanShader::LoadShaderVertexInputVariables(const SpvReflectShaderModule& 
                     m_inputVertexAttributeList.emplace_back(VkVertexInputAttributeDescription
                         {
                             .location = inputs[x].location,
-                            .binding = binding,
+                            .binding = static_cast<uint32>(binding),
                             .format = static_cast<VkFormat>(inputs[x].format),
                             .offset = offset
                         });
@@ -285,6 +293,19 @@ VkVertexInputRate VulkanShader::LoadVertexInputRate()
        return *static_cast<VkVertexInputRate*>(specialConstantResult[0].default_value);
     }
     return VkVertexInputRate::VK_VERTEX_INPUT_RATE_VERTEX;
+}
+
+Vector<uint32> VulkanShader::LoadVertexBindingLocations()
+{
+    Vector<uint32> vertexBindingLocations;
+    Vector<SpvReflectSpecializationConstant> specialConstantResult = SearchShaderSpecialConstants("VertexExtBindingStart");
+    for (uint32 x = 0; x < specialConstantResult.size(); x++)
+    {
+        vertexBindingLocations.emplace_back(*static_cast<uint32*>(specialConstantResult[x].default_value));
+    }
+
+    std::sort(vertexBindingLocations.begin(), vertexBindingLocations.end());
+    return vertexBindingLocations;
 }
 
 Vector<SpvReflectInterfaceVariable> VulkanShader::GetShaderVertexInputVariables(const SpvReflectShaderModule& spvReflectModule)

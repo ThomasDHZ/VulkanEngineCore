@@ -44,6 +44,7 @@ using MeshAssetId = uint64;
 struct MeshDrawMessage
 {
     VkBuffer	   VertexBuffer         = VK_NULL_HANDLE;
+    VkBuffer       VertexExtBuffer      = VK_NULL_HANDLE;
     VkBuffer	   IndexBuffer          = VK_NULL_HANDLE;
     VkBuffer       InstanceBuffer       = VK_NULL_HANDLE;
     uint64         MeshAssetId          = 0;
