@@ -104,7 +104,7 @@ HWND VulkanWindow::GetHWND(GLFWwindow* window) const
 #endif
 }
 
-ivec2 VulkanWindow::GetSize() const
+ivec2 VulkanWindow::GetWindowSize() const
 {
     return { m_width, m_height };
 }

@@ -83,7 +83,7 @@ public:
             .FreeIndices = {},
             .IsDirty = true
         };
-        CreateMemoryPool(objectList.data(), objectList.size(), descriptorSetBinding);
+        CreateMemoryPool(objectList.data(), objectList.size());
     }
 
     template<typename T>
