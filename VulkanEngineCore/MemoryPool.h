@@ -52,6 +52,7 @@ private:
     uint32                               m_memoryPoolBufferIndex = UINT32_MAX;
     bool                                 m_isGpuUsedMemoryPoolBuffer = true;
     bool                                 m_isGpuHeaderDirty = true;
+    bool                                 m_isGpuPtrDirty = true;
     bool                                 m_isCompactMemoryPool = false;
     bool                                 m_isUsingDataBlocks = false;
 

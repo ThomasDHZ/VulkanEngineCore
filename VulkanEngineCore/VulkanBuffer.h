@@ -45,6 +45,7 @@ private:
 
     bool                m_usingStagingBuffer = false;
     bool                m_isPersistentlyMapped = false;
+    bool                m_isGpuBufferDataDirty = false;
 
 public:
     VulkanBuffer() = default;
