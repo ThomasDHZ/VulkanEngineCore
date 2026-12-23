@@ -155,6 +155,7 @@
     <ClInclude Include="..\External\imgui\imstb_truetype.h" />
     <ClInclude Include="..\External\SPIRV-Reflect\spirv_reflect.h" />
     <ClInclude Include="..\External\VulkanMemoryAllocator\include\vk_mem_alloc.h" />
+    <ClInclude Include="Animation3d.h" />
     <ClInclude Include="BufferSystem.h" />
     <ClInclude Include="ChatSystem.h" />
     <ClInclude Include="DLL.h" />
@@ -163,6 +164,7 @@
     <ClInclude Include="ImGuiSystem.h" />
     <ClInclude Include="InputEnum.h" />
     <ClInclude Include="Keyboard.h" />
+    <ClInclude Include="KeyFrame3d.h" />
     <ClInclude Include="MemoryPool.h" />
     <ClInclude Include="MemorySystem.h" />
     <ClInclude Include="Mouse.h" />
@@ -206,12 +208,14 @@
     <ClCompile Include="..\External\imgui\imgui_widgets.cpp" />
     <ClCompile Include="..\External\SPIRV-Reflect\spirv_reflect.cpp" />
     <ClCompile Include="..\External\VulkanMemoryAllocator\VmaImplementation.cpp" />
+    <ClCompile Include="Animation3d.cpp" />
     <ClCompile Include="BufferSystem.cpp" />
     <ClCompile Include="ChatSystem.cpp" />
     <ClCompile Include="DLL.cpp" />
     <ClCompile Include="GameController.cpp" />
     <ClCompile Include="ImGuiSystem.cpp" />
     <ClCompile Include="Keyboard.cpp" />
+    <ClCompile Include="KeyFrame3d.cpp" />
     <ClCompile Include="MemoryPool.cpp" />
     <ClCompile Include="MemorySystem.cpp" />
     <ClCompile Include="Mouse.cpp" />
