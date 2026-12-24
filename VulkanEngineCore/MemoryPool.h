@@ -147,11 +147,11 @@ public:
     void                                 SwapMemoryPoolElement(uint32 a, uint32 b);
     void                                 FreeObject(uint32 index);
     void                                 Destroy();
-
     uint32                               ActiveCount()                          const;
     uint32                               SizeOfObject()                         const;
     uint32                               SizeOfHeader()                         const;
     uint32                               Capacity()                             const;
+    void*                                GetMemoryPoolListPtr(uint32 startIndex, uint32 objectCount);
     void*                                RawMemoryPoolData(size_t& returnCount);
     [[nodiscard]] const VulkanBuffer&    MemoryPoolBufferData()                 const;
     [[nodiscard]] const size_t           MemoryPoolDataStartOffset()            const;

@@ -403,6 +403,15 @@ uint32 MemoryPool::FindMemoryPoolIndexByPtr(void* ptr)
     return UINT32_MAX;
 }
 
+void* MemoryPool::GetMemoryPoolListPtr(uint32 startIndex, uint32 objectCount)
+{
+    if (startIndex >= m_memoryPoolHeader.Capacity) throw std::out_of_range("MemoryPool index out of range");
+    if (!m_memoryPoolHeader.IsSlotActive[startIndex]) throw std::runtime_error("Trying to update inactive slot");
+
+    m_memoryPoolHeader.IsDirty = true;
+    return static_cast<byte*>(m_mappedMemoryPoolBufferPtr) + m_memoryPoolGpuHeaderSize + startIndex * m_memoryPoolHeader.SizeOfObject;
+}
+
 uint32              MemoryPool::ActiveCount()                          const { return m_memoryPoolHeader.ActiveCount; }
 uint32              MemoryPool::SizeOfObject()                         const { return m_memoryPoolHeader.SizeOfObject; }
 uint32              MemoryPool::SizeOfHeader()                         const { return m_memoryPoolGpuHeaderSize; }

@@ -156,6 +156,7 @@
     <ClInclude Include="..\External\SPIRV-Reflect\spirv_reflect.h" />
     <ClInclude Include="..\External\VulkanMemoryAllocator\include\vk_mem_alloc.h" />
     <ClInclude Include="Animation3d.h" />
+    <ClInclude Include="Bone.h" />
     <ClInclude Include="BufferSystem.h" />
     <ClInclude Include="ChatSystem.h" />
     <ClInclude Include="DLL.h" />
